@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Drop Shot Play — Developer Questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A211C; --surface:#0C2722; --surface-2:#103029; --surface-3:#14382F;
+  --line:rgba(227,176,90,.20); --line-soft:rgba(246,242,234,.10);
+  --paper:#F6F2EA; --ink:#F6F2EA; --ink-dim:rgba(246,242,234,.66); --ink-faint:rgba(246,242,234,.42);
+  --gold:#E3B05A; --ball:#D7DF4B; --clay:#C75D3C; --ok:#7FBF8A;
+  --r-sm:8px; --r-md:12px; --r-lg:18px;
+  --sp-1:8px; --sp-2:14px; --sp-3:22px; --sp-4:34px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{background-image:radial-gradient(1100px 520px at 76% -12%, rgba(227,176,90,.09), transparent 62%),
+                    radial-gradient(760px 420px at -8% 8%, rgba(215,223,75,.05), transparent 60%)}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px 120px}
+h1,h2,h3,.dis{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-.015em}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+
+/* ---------- header ---------- */
+header{padding:52px 0 26px;border-bottom:1px solid var(--line);margin-bottom:var(--sp-4)}
+.brandrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,var(--ball),var(--gold));
+  display:flex;align-items:center;justify-content:center;color:#0A211C;font-weight:800;font-size:16px;
+  font-family:'Bricolage Grotesque',sans-serif;flex:none}
+.brandrow .nm{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600}
+h1{font-size:clamp(28px,4.6vw,44px);font-weight:700;margin:0 0 12px;line-height:1.08}
+.sub{font-size:15.5px;color:var(--ink-dim);max-width:65ch;line-height:1.65;margin:0 0 22px}
+.metarow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--gold);
+  background:rgba(227,176,90,.07);font-family:'JetBrains Mono',monospace}
+.chip.dim{color:var(--ink-faint);border-color:var(--line-soft);background:transparent}
+.chip.live{color:var(--ball);border-color:rgba(215,223,75,.34);background:rgba(215,223,75,.07)}
+
+/* ---------- scope banner ---------- */
+.banner{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:var(--r-md);
+  background:linear-gradient(180deg,rgba(227,176,90,.07),rgba(227,176,90,.02));padding:20px 22px;margin-bottom:var(--sp-4)}
+.banner h3{margin:0 0 9px;font-size:16px;font-weight:700;color:var(--gold)}
+.banner p{margin:0 0 9px;font-size:14px;line-height:1.68;color:var(--ink-dim)}
+.banner p:last-child{margin-bottom:0}
+.banner strong{color:var(--ink);font-weight:600}
+
+/* ---------- sections ---------- */
+.sec{margin:var(--sp-4) 0 var(--sp-3)}
+.sec .lbl{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:9px}
+.sec h2{font-size:23px;font-weight:700;margin:0;color:var(--paper)}
+.sec .rule{height:1px;background:linear-gradient(90deg,var(--line),transparent);margin-top:16px}
+
+/* ---------- question card ---------- */
+.q{border:1px solid var(--line-soft);border-radius:var(--r-lg);background:var(--surface);
+  margin-bottom:20px;overflow:hidden}
+.q.flag{border-color:rgba(227,176,90,.34)}
+.qhead{padding:22px 24px 0;display:flex;gap:16px;align-items:flex-start}
+.qno{font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;color:rgba(227,176,90,.42);
+  line-height:1;min-width:38px;flex:none;padding-top:2px}
+.qbody{flex:1;min-width:0}
+.qtitle{font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:700;line-height:1.32;margin:0 0 8px}
+.qtext{font-size:14px;line-height:1.68;color:var(--ink-dim);margin:0}
+.status{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:5px 10px;border-radius:5px;margin-bottom:10px}
+.status.rec{color:var(--ball);background:rgba(215,223,75,.10);border:1px solid rgba(215,223,75,.3)}
+.status.dec{color:var(--gold);background:rgba(227,176,90,.10);border:1px solid rgba(227,176,90,.34)}
+.status.unk{color:var(--clay);background:rgba(199,93,60,.10);border:1px solid rgba(199,93,60,.36)}
+.status.done{color:var(--ok);background:rgba(127,191,138,.10);border:1px solid rgba(127,191,138,.32)}
+
+.ans{margin:18px 24px 0;padding:18px 20px;border-radius:var(--r-md);background:var(--surface-2);
+  border:1px solid var(--line-soft)}
+.ans .who{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:11px;font-weight:700}
+.ans p{margin:0 0 11px;font-size:14.2px;line-height:1.72;color:rgba(246,242,234,.86)}
+.ans p:last-child{margin-bottom:0}
+.ans ul,.ans ol{margin:0 0 11px;padding-left:20px}
+.ans li{font-size:14.2px;line-height:1.7;color:rgba(246,242,234,.86);margin-bottom:5px}
+.ans strong{color:var(--paper);font-weight:600}
+.ans code{font-family:'JetBrains Mono',monospace;font-size:12.5px;background:rgba(227,176,90,.10);
+  padding:1px 6px;border-radius:4px;color:var(--gold)}
+.ans .note{border-left:2px solid rgba(227,176,90,.4);padding-left:13px;margin-top:12px;
+  font-size:13.4px;color:var(--ink-faint);line-height:1.65}
+
+/* ---------- editor ---------- */
+.edit{margin:16px 24px 24px}
+.edithead{display:flex;align-items:center;gap:10px;margin-bottom:9px;flex-wrap:wrap}
+.edithead .who{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-faint);font-weight:700}
+.savestate{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-faint)}
+.savestate.dirty{color:var(--gold)}
+.savestate.saved{color:var(--ok)}
+.savestate.err{color:var(--clay)}
+.toolbar{display:flex;flex-wrap:wrap;gap:3px;padding:7px;background:var(--surface-3);
+  border:1px solid var(--line-soft);border-bottom:none;border-radius:var(--r-sm) var(--r-sm) 0 0}
+.tb{min-width:30px;height:29px;padding:0 7px;border-radius:5px;border:1px solid transparent;background:transparent;
+  color:var(--ink-dim);font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;
+  align-items:center;justify-content:center;font-family:Inter,sans-serif;transition:.12s}
+.tb:hover{background:rgba(227,176,90,.14);color:var(--gold);border-color:var(--line)}
+.tb.sep{width:1px;min-width:1px;padding:0;margin:4px 5px;background:var(--line-soft);pointer-events:none}
+.tb input[type=color]{width:19px;height:19px;border:none;background:none;padding:0;cursor:pointer}
+.rte{min-height:132px;padding:15px 17px;background:var(--surface-2);border:1px solid var(--line-soft);
+  border-radius:0 0 var(--r-sm) var(--r-sm);color:var(--ink);font-size:14.2px;line-height:1.72;outline:none;
+  overflow-wrap:break-word}
+.rte:focus{border-color:rgba(227,176,90,.42);background:#11332B}
+.rte:empty:before{content:attr(data-ph);color:var(--ink-faint);pointer-events:none}
+.rte ul,.rte ol{padding-left:24px;margin:9px 0}
+.rte li{margin-bottom:4px}
+.rte h2{font-size:17px;margin:12px 0 7px;color:var(--gold)}
+.rte h3{font-size:15px;margin:11px 0 6px;color:var(--paper)}
+.rte a{color:var(--ball)}
+.rte blockquote{border-left:2px solid var(--line);margin:9px 0;padding-left:13px;color:var(--ink-dim)}
+/* ---------- author identity ---------- */
+.who-stamp{display:flex;align-items:center;gap:9px}
+.who-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:'Bricolage Grotesque',sans-serif;font-size:10.5px;font-weight:800;flex:none;letter-spacing:.02em}
+.who-nm{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.who-role{font-size:11px;color:var(--ink-faint)}
+.box{border-radius:var(--r-md);padding:13px 14px 14px;margin-top:12px;border:1px solid}
+.box.tarek{border-color:rgba(227,176,90,.34);background:linear-gradient(180deg,rgba(227,176,90,.075),rgba(227,176,90,.02))}
+.box.malinka{border-color:rgba(94,200,248,.34);background:linear-gradient(180deg,rgba(94,200,248,.075),rgba(94,200,248,.02))}
+.box.tarek .who-av{background:linear-gradient(145deg,var(--ball),var(--gold));color:#0A211C}
+.box.malinka .who-av{background:linear-gradient(145deg,#7FE3F8,#5EC8F8);color:#06222B}
+.box.tarek .who-nm{color:var(--gold)}
+.box.malinka .who-nm{color:#5EC8F8}
+.box.tarek .rte:focus{border-color:rgba(227,176,90,.55)}
+.box.malinka .rte:focus{border-color:rgba(94,200,248,.55)}
+.box.malinka .tb:hover{background:rgba(94,200,248,.16);color:#5EC8F8;border-color:rgba(94,200,248,.3)}
+.box.malinka .btn{background:rgba(94,200,248,.12);color:#5EC8F8;border-color:rgba(94,200,248,.34)}
+.box.malinka .btn:hover{background:rgba(94,200,248,.22)}
+.box.malinka .btn.ghost{background:transparent;color:var(--ink-faint);border-color:var(--line-soft)}
+.box.ro .toolbar,.box.ro .editfoot{display:none}
+.box.ro .rte{background:rgba(255,255,255,.02);border-radius:var(--r-sm);border-style:dashed;min-height:0;
+  padding:12px 14px;cursor:default}
+.box.ro .rte:empty:before{content:attr(data-empty);font-style:italic}
+.rolabel{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-faint);border:1px solid var(--line-soft);border-radius:4px;padding:3px 8px}
+.idbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);
+  border-radius:var(--r-md);padding:13px 16px;margin-bottom:var(--sp-3);background:var(--surface)}
+.idbar .lab{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-faint)}
+.idpill{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;cursor:pointer;
+  font-size:13px;font-weight:600;border:1.5px solid var(--line-soft);background:transparent;color:var(--ink-dim);
+  font-family:Inter,sans-serif;transition:.13s}
+.idpill.on.tarek{border-color:var(--gold);background:rgba(227,176,90,.14);color:var(--gold)}
+.idpill.on.malinka{border-color:#5EC8F8;background:rgba(94,200,248,.14);color:#5EC8F8}
+.editfoot{display:flex;gap:9px;align-items:center;margin-top:10px}
+.btn{padding:8px 17px;border-radius:var(--r-sm);font-size:13px;font-weight:600;cursor:pointer;
+  font-family:Inter,sans-serif;border:1px solid var(--line);background:rgba(227,176,90,.10);color:var(--gold);transition:.13s}
+.btn:hover{background:rgba(227,176,90,.2)}
+.btn.ghost{background:transparent;color:var(--ink-faint);border-color:var(--line-soft)}
+.btn.ghost:hover{color:var(--ink-dim);background:rgba(246,242,234,.05)}
+.hint{font-size:11.5px;color:var(--ink-faint);margin-left:auto;font-family:'JetBrains Mono',monospace}
+
+/* ---------- footer bar ---------- */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(10,33,28,.94);
+  backdrop-filter:blur(9px);border-top:1px solid var(--line);padding:11px 20px}
+.barin{max-width:1020px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.barin .st{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-faint)}
+.barin .sp{margin-left:auto;display:flex;gap:8px}
+@media(max-width:640px){
+  .qhead{padding:18px 16px 0;gap:11px}.ans{margin:14px 16px 0;padding:15px 16px}.edit{margin:14px 16px 20px}
+  .qno{font-size:21px;min-width:28px}.qtitle{font-size:17px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brandrow">
+    <div class="mark">D</div>
+    <div class="nm">Drop Shot Play</div>
+  </div>
+  <h1>Developer Questions — Tournaments &amp; Leagues</h1>
+  <p class="sub">Malinka's product questions of August 24, 2026, with a proposed answer against each one.
+     Every answer below is a <em>recommendation</em>, not a decision: edit any of them in place and your
+     text becomes the authoritative reply.</p>
+  <div class="metarow">
+    <span class="chip">26 questions</span>
+    <span class="chip live" id="c-rec">— recommended</span>
+    <span class="chip" id="c-dec">— need your call</span>
+    <span class="chip dim" id="c-unk">— no answer</span>
+    <span class="chip dim" id="c-conn">connecting…</span>
+  </div>
+</header>
+
+<div class="banner">
+  <h3>Read this first — what exists today</h3>
+  <p>The reference build has <strong>no tournament machinery at all</strong>. There are no pools, no brackets,
+     no seeding, no byes, no back draws, no MLP, no seasons and no league aggregation. What exists is:
+     a division builder with eligibility classification, single-session live play (check-in, round generation,
+     courts, clocks, scoring, standings, the challenger ladder), and the communication layer.</p>
+  <p>So with two exceptions, <strong>nothing below describes existing behaviour</strong> — it is all new
+     product to be specified and built. The exceptions are question 4 and question 5, where the classification
+     rules are already implemented and running.</p>
+  <p>Where I could not answer a question honestly, I have said so rather than invent something plausible.
+     Those are marked <strong>no answer</strong> and are for us to work through together.</p>
+</div>
+
+<div class="idbar">
+  <span class="lab">You are</span>
+  <button class="idpill tarek" id="id-tarek" onclick="setWho('tarek')">
+    <span class="who-av" style="background:linear-gradient(145deg,#D7DF4B,#E3B05A);color:#0A211C">TE</span>Tarek</button>
+  <button class="idpill malinka" id="id-malinka" onclick="setWho('malinka')">
+    <span class="who-av" style="background:linear-gradient(145deg,#7FE3F8,#5EC8F8);color:#06222B">MS</span>Malinka</button>
+  <span class="who-role" id="id-note"></span>
+</div>
+
+<div id="app"></div>
+
+</div>
+
+<div class="bar">
+  <div class="barin">
+    <span class="st" id="barstate">Ready</span>
+    <div class="sp">
+      <button class="btn ghost" onclick="saveAll()">Save all</button>
+      <button class="btn" onclick="exportMd()">Export for Malinka</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Supabase — same project and schema as the app
+   ============================================================ */
+const SB_URL="https://iwufnpzlwxzzedwcrjrk.supabase.co";
+const SB_KEY="sb_publishable_suHnnWiR60uSP_bKx9V_Yg_GJoCzddq";
+async function sb(path,{method="GET",body,prefer}={}){
+  const h={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",
+    "Accept-Profile":"courthub","Content-Profile":"courthub"};
+  if(prefer) h["Prefer"]=prefer;
+  const r=await fetch(SB_URL+"/rest/v1/"+path,{method,headers:h,body:body?JSON.stringify(body):undefined});
+  if(!r.ok) throw new Error(r.status+" "+await r.text());
+  const t=await r.text(); return t?JSON.parse(t):null;
+}
+
+/* ============================================================
+   The questions, and my answers
+   ============================================================ */
+const SECTIONS=[
+ {id:'confirmed', label:'Already confirmed', title:'Decisions you have already made'},
+ {id:'elig',      label:'Section A',         title:'Eligibility and divisions'},
+ {id:'ops',       label:'Section B',         title:'Tournament operation'},
+ {id:'mlp',       label:'Section C',         title:'MLP and team tournaments'},
+ {id:'league',    label:'Section D',         title:'Leagues and seasons'},
+ {id:'truth',     label:'Section E',         title:'Source of truth'},
+];
+
+const Q=[
+{id:'q1',sec:'confirmed',no:1,status:'done',
+ title:'Can a player enter multiple tournament events?',
+ text:'Confirmed: yes. A player may enter both Men’s Doubles 4.0 and Mixed Doubles 4.0.',
+ ans:`<p>Confirmed by you, and the implementation follows directly: <strong>the entry is a
+ (player &times; division) pair</strong>, not a player flag. A player holds many entries across an event.</p>
+ <p>Two consequences worth writing into the spec now, because they bite at scheduling time rather than
+ registration time:</p>
+ <ul>
+   <li><strong>Conflict detection is mandatory.</strong> The moment one player is in two divisions, the
+   scheduler must be able to see that they cannot be on two courts at once. At minimum the app should refuse
+   to schedule two live matches for the same player at the same time, and warn the organizer when two
+   divisions they are entered in are running concurrently.</li>
+   <li><strong>Entry caps per player</strong> should be an organizer setting (for example, two events maximum),
+   because a 600-player event where the strong players enter four divisions each becomes unschedulable.</li>
+ </ul>`},
+
+{id:'q2',sec:'confirmed',no:2,status:'done',
+ title:'Can a player enter multiple skill or age brackets in the same event category?',
+ text:'Confirmed: no. A player cannot enter both Men’s Doubles 3.5 and Men’s Doubles 4.0. Allow multiple event categories, one division within each.',
+ ans:`<p>Confirmed, and I agree with the implementation implication as stated. Formally: uniqueness is on
+ <code>(player, event_category)</code>, where the category is the gender + event combination
+ (men’s doubles, women’s doubles, mixed doubles, singles) and the division is the skill or age band
+ inside it.</p>
+ <p>One question this raises that the source document does not cover, and that I think you should decide
+ now: <strong>are age and skill separate categories or the same one?</strong> Under a strict reading,
+ Men’s Doubles 4.0 and Men’s Doubles 50+ are both "Men’s Doubles", so a player could enter
+ only one. Most tournaments deliberately allow a player to enter one skill division and one age division
+ of the same event. My recommendation is to treat <strong>skill and age as distinct categories</strong>, so
+ a 52-year-old can play Men’s Doubles 4.0 and Men’s Doubles 50+, but not 4.0 and 4.5. It doubles the
+ draw sizes at nothing but scheduling cost.</p>`},
+
+{id:'q3',sec:'elig',no:3,status:'rec',
+ title:'Is division eligibility enforced or advisory?',
+ text:'Should the app block an ineligible registration based on rating, age, or gender, or show a warning and allow an Admin override?',
+ ans:`<p><strong>Both, split by who is acting.</strong> Enforce hard against the player, advise softly against
+ the organizer:</p>
+ <ul>
+   <li><strong>Player self-registration: hard block.</strong> An ineligible player cannot register themselves,
+   full stop. This is the sandbagging control, and it has to be unarguable — if a 4.5 can talk their way
+   into a 3.5 draw, the draw is worthless and the other fifteen teams paid for nothing.</li>
+   <li><strong>Organizer registration and override: allowed, with a recorded reason.</strong> The organizer
+   is standing in the building with facts the app does not have — a DUPR that is three years stale, a
+   player returning from injury, a partner who dropped out an hour ago. This matches the doctrine already
+   running in the live console, where capacity <em>informs but never blocks</em> a courtside call.</li>
+   <li><strong>Every override is logged</strong> on the entry: who overrode, when, and why. Not for
+   punishment — so that when someone protests a result you can answer them.</li>
+ </ul>
+ <div class="note"><strong>A canon conflict to fix before this ships.</strong> The eligibility checker
+ already implemented returns human-readable reasons like <em>"Team rates at 4.5 (higher partner) — above
+ the 4.0 division."</em> That string states a player’s rating, which the naming canon forbids on any
+ player-facing surface. Player-facing refusals must name the <em>division requirement</em> without naming
+ the number: "This division is for teams rated 4.0 and below." Organizer-facing messages can keep the
+ numbers.</div>`},
+
+{id:'q4',sec:'elig',no:4,status:'dec',
+ title:'Which rating determines doubles eligibility?',
+ text:'Options include the higher-rated partner, team average, self-entered DUPR, official DUPR, or Drop Shot Rating.',
+ ans:`<p>Two separate questions are bundled here. I can answer the first with confidence and the second
+ only partly.</p>
+ <p><strong>Which partner’s rating governs: the higher-rated one.</strong> This is already implemented
+ and running — <code>teamRating = max(partner A, partner B)</code>. It is also the standard across
+ sanctioned play, and it is the only rule that stops the obvious exploit of pairing a 5.0 with a 3.0 to
+ average into the 4.0 draw. Keep it. Team average should not be an option.</p>
+ <p><strong>Which rating source: this is your call, and it has a commercial dependency.</strong> What I can
+ tell you:</p>
+ <ul>
+   <li><strong>Drop Shot Rating must not be used for eligibility.</strong> It is deliberately hidden from
+   players. A number nobody can see cannot be the basis on which you refuse someone entry — they cannot
+   check it, dispute it, or plan around it.</li>
+   <li><strong>Official DUPR is the right long-term answer</strong>, but it requires DUPR API access, which
+   is deferred (DR-4) and is a commercial arrangement, not a build task.</li>
+   <li><strong>For the first tournaments, the workable answer is self-entered DUPR, verified by the
+   organizer</strong> — the player states their DUPR and ID, and the organizer spot-checks the ones that
+   matter (the top of each draw) against the public DUPR profile.</li>
+ </ul>
+ <div class="note">What I need from you: whether you intend to pursue DUPR API access before the December
+ tournament, because the answer changes the build. If yes, the field is a verified integration; if no, it is
+ a self-declared field with an organizer verification flag.</div>`},
+
+{id:'q5',sec:'elig',no:5,status:'rec',
+ title:'Which age determines doubles eligibility?',
+ text:'The reference app uses the younger partner. Should that always be the rule?',
+ ans:`<p><strong>Yes — always the younger partner, and it is already implemented</strong>
+ (<code>teamAge = min(partner A, partner B)</code>).</p>
+ <p>This is the universal convention in age-bracketed doubles, and the logic mirrors the rating rule: age
+ brackets exist to protect older players from younger ones, so the team is only as "old" as its youngest
+ member. Without it, a 60+ draw fills with 60/35 pairings.</p>
+ <p>One detail to specify: <strong>age is computed at a fixed date, not on the day of play</strong>. The
+ sanctioned convention is the player’s age on December 31 of the tournament year, which stops a player
+ aging into a bracket mid-event. I recommend adopting it and stating it in the division rules.</p>`},
+
+{id:'q6',sec:'elig',no:6,status:'rec',
+ title:'Who forms doubles teams?',
+ text:'Can players register individually and find partners later, register with a partner, or use either method? Can an organizer pair unpartnered players?',
+ ans:`<p><strong>All three, because all three happen in real life.</strong> The entry should support:</p>
+ <ul>
+   <li><strong>Register with a partner.</strong> One player enters both names; the second player receives a
+   confirmation request and the entry is not complete until they accept. Never let one player commit another
+   silently — the app already works this way for invitations.</li>
+   <li><strong>Register solo, seeking a partner.</strong> The entry is valid but flagged <em>partner
+   needed</em>, and sits in a visible pool for that division so players can find each other. The existing
+   "suggest a partner" and partner-invite mechanics already cover most of this.</li>
+   <li><strong>Organizer pairing.</strong> The organizer can pair any two unpartnered entries in the same
+   division, and should be prompted to as the entry deadline approaches.</li>
+ </ul>
+ <p>Two rules that keep it honest: a solo entry <strong>does not consume a draw slot</strong> until it is
+ paired (otherwise unpaired entries lock out complete teams), and an entry that is still unpaired at the
+ entry deadline is either refunded or organizer-paired — your choice, but it has to be stated up front
+ on the registration page.</p>`},
+
+{id:'q7',sec:'elig',no:7,status:'rec',
+ title:'Does every tournament division have independent rules?',
+ text:'Should each division independently define registration type, format, scoring, capacity, pools, playoffs, and stages?',
+ ans:`<p><strong>Yes. The division is the unit of competition, and the tournament is only a container.</strong>
+ This is the single most important structural decision in this document, and getting it right makes questions
+ 8 and 17 answer themselves.</p>
+ <p>Concretely: format, scoring, capacity, pool structure, playoff structure, seeding method and entry rules
+ all live on the <em>division</em>. The tournament holds what is genuinely shared — venue, dates, courts,
+ fee structure, the organizer, and the entry window.</p>
+ <p>The tournament should still carry <strong>defaults that a new division inherits</strong>, so an organizer
+ creating twelve divisions is not configuring scoring twelve times. Inherit by default, override per division,
+ and show clearly which values are inherited and which are overridden — the same inheritance discipline the
+ live console already uses for per-game overrides.</p>`},
+
+{id:'q8',sec:'elig',no:8,status:'rec',
+ title:'Can one tournament mix competition formats?',
+ text:'For example, can one division use round robin while another uses double elimination or MLP?',
+ ans:`<p><strong>Yes — this follows directly from question 7</strong> and requires no additional
+ machinery once format lives on the division.</p>
+ <p>It is also what real events need. A 600-player event will typically run round robin in the small age
+ divisions (where eight teams and a guaranteed number of games matter more than a bracket), pool play into a
+ knockout in the main skill divisions, and possibly an MLP-style team division alongside both.</p>
+ <p>The one thing this forces on the build: <strong>the scheduler must be format-agnostic</strong>. It
+ allocates courts and time to matches, and it must not care which engine produced them. If the scheduler
+ knows about brackets, mixing formats becomes a rewrite.</p>`},
+
+{id:'q9',sec:'ops',no:9,status:'rec',
+ title:'How are entrants seeded into pools and brackets?',
+ text:'Should seeding be random, rating-based, organizer-defined, balanced snake seeding, or selectable by the organizer?',
+ ans:`<p><strong>Selectable per division, defaulting to rating-based snake seeding.</strong> These are not
+ competing options — they are two decisions:</p>
+ <ol>
+   <li><strong>The seed order</strong> — how entries are ranked before distribution. Options: by rating
+   (default), random (for unrated or purely social divisions), or organizer-defined drag-and-drop, which
+   should always be available as an override on top of whichever method generated the order.</li>
+   <li><strong>The distribution</strong> — how that ranked list is spread across pools. Snake
+   (1,2,3,4 / 4,3,2,1) is the correct default for pools because it balances strength; straight bracket
+   placement (1 vs 16, 8 vs 9) is correct for knockouts.</li>
+ </ol>
+ <p>Add the two protections that make seeding defensible: <strong>club or partner separation</strong> where
+ possible (avoid two teams from the same club meeting in round one), and the rule that the organizer’s
+ manual reordering is always recorded as an override so a protest can be answered.</p>`},
+
+{id:'q10',sec:'ops',no:10,status:'dec',
+ title:'How are round-robin qualifiers selected?',
+ text:'Define the ranking formula, tiebreaker order, qualifiers per pool, wildcard rules, and what happens when a tie remains unresolved.',
+ ans:`<p>I can give you the ranking formula and tiebreak ladder with confidence, because there is a settled
+ convention. The qualifier counts and wildcard policy are your decisions, because they are scheduling and
+ fairness trade-offs specific to your event.</p>
+ <p><strong>Ranking, in order:</strong></p>
+ <ol>
+   <li>Match wins.</li>
+   <li>If two teams are tied: head-to-head result.</li>
+   <li>If three or more are tied: win/loss record <em>among the tied teams only</em>. If that separates some
+   but not all, the separated teams are placed and the remainder re-enters this ladder from the top.</li>
+   <li>Point differential among the tied teams.</li>
+   <li>Overall point differential across all pool matches.</li>
+   <li>Total points conceded (fewest wins).</li>
+ </ol>
+ <p><strong>When a tie survives all of that</strong> — rare but it happens — do not leave it to the
+ software. Two acceptable resolutions: an organizer-run playoff game to 11 if court time allows, or a
+ recorded random draw witnessed by the tied teams. What matters is that the method is <em>published before
+ play starts</em>, so it is never seen as invented after the fact.</p>
+ <div class="note">Your decisions: how many qualify per pool (two is standard and I would default to it),
+ whether you use wildcards at all (best third-place teams across pools, needed only when pool sizes are
+ uneven), and whether point differential is capped per match — capping at, say, +7 removes the incentive
+ to run up the score against a weak team, which I would recommend.</div>`},
+
+{id:'q11',sec:'ops',no:11,status:'rec',
+ title:'How should byes be assigned?',
+ text:'Should the highest seeds receive byes automatically, and can the organizer override them?',
+ ans:`<p><strong>Yes to both, and the assignment is deterministic rather than a matter of taste.</strong></p>
+ <p>Byes exist because the draw is not a power of two. The number of byes is <code>next_power_of_two(N) −
+ N</code>, and they are assigned <strong>to the top seeds in order</strong> — seed 1 takes the first bye,
+ seed 2 the second, and so on. This is the universal convention and it is the correct one: the bye is the
+ reward for the seeding position, and placing them anywhere else distorts the bracket.</p>
+ <p>The organizer should be able to override, for the one real-world case the rule does not cover — a
+ team arriving late or a division where a bye needs to go somewhere specific for scheduling reasons. As with
+ seeding, the override is recorded.</p>`},
+
+{id:'q12',sec:'ops',no:12,status:'rec',
+ title:'What does double elimination mean for the championship final?',
+ text:'Must the losers-bracket winner beat the undefeated finalist twice, or is the championship decided by one match?',
+ ans:`<p>Strictly, <strong>true double elimination requires the losers-bracket winner to beat the undefeated
+ finalist twice</strong> — the "if necessary" match. Anything less means a team is eliminated on one
+ loss, which contradicts the format’s own name.</p>
+ <p>In practice most club tournaments play a single championship match, because the if-necessary game is
+ unschedulable: you cannot know in advance whether you need one more court-hour at the end of the day.</p>
+ <p><strong>My recommendation: make it a division setting, default to the single championship match, and
+ state it in the division rules at registration.</strong> The format is then honestly described as
+ "double elimination with a single final" rather than silently shortchanging the undefeated team. If you
+ want the true version anywhere, put it in the flagship division only, where the schedule has room.</p>
+ <div class="note">Whichever you pick, the app must display it on the division page before entry. The
+ complaint you want to avoid is a team discovering the rule after they have lost.</div>`},
+
+{id:'q13',sec:'ops',no:13,status:'dec',
+ title:'How should a back draw work?',
+ text:'Who enters it: first-round losers only, or anyone eliminated before a configured round? Does it determine placement or only a back-draw winner?',
+ ans:`<p>The mechanics I can describe; the shape is your call because it is bought entirely with court time.</p>
+ <p><strong>What a back draw is for:</strong> guaranteeing that a team who travelled to your event plays more
+ than one match. That is its whole purpose, and it should be designed around that goal rather than around
+ producing a second champion.</p>
+ <p><strong>The two workable shapes:</strong></p>
+ <ul>
+   <li><strong>First-round losers only.</strong> Bounded, predictable court cost — you know exactly how
+   many matches it adds before the day starts. Best for large draws.</li>
+   <li><strong>Anyone eliminated before a configured round.</strong> More generous, but the court cost grows
+   with the main draw and is harder to schedule. Better for small draws where the back draw is the
+   consolation event.</li>
+ </ul>
+ <p>On placement: I would keep the back draw producing <strong>its own winner only</strong>, not feeding
+ main-draw placement. Once back-draw results affect main placings you need a full consolation ladder for
+ third, fifth, seventh and so on, and the schedule triples.</p>
+ <div class="note">Your decisions: whether a back draw exists per division at all, which of the two shapes,
+ and whether the back-draw winner receives anything (medal, entry credit, nothing). I do not have a basis
+ for guessing the last one — it is a prize-budget question.</div>`},
+
+{id:'q14',sec:'ops',no:14,status:'rec',
+ title:'Can organizers edit generated pools and brackets?',
+ text:'Can they move entrants, change seeds, replace players, award forfeits, or regenerate the bracket before play begins?',
+ ans:`<p><strong>Yes to all of it before lock, and this is already the governing doctrine of the product:
+ the engine proposes, the organizer disposes.</strong> The live console works exactly this way today —
+ every generated game can be reshaped, and the change is recorded rather than hidden.</p>
+ <p>Applied here, before the bracket locks (question 16) the organizer can move entrants between pools,
+ reorder seeds, substitute a player, award a forfeit, and regenerate from scratch.</p>
+ <p>Two disciplines carried over from the live console:</p>
+ <ul>
+   <li><strong>Provenance.</strong> Every match carries whether it came from the engine or from an organizer
+   edit, and edited items are visibly flagged. This is what lets you answer a protest three weeks later.</li>
+   <li><strong>Regeneration is destructive and must say so.</strong> Regenerating discards manual edits, so
+   it needs a confirmation naming what will be lost — the same pattern as cancel-session.</li>
+ </ul>
+ <p>After lock, editing narrows to results, forfeits and withdrawals (question 15), because the bracket is
+ now a published promise to the players.</p>`},
+
+{id:'q15',sec:'ops',no:15,status:'rec',
+ title:'How should withdrawals, no-shows, and incomplete teams be handled?',
+ text:'Should the result be a forfeit, replacement, bye, partner substitution, or bracket regeneration?',
+ ans:`<p>The answer depends entirely on <em>when</em> it happens, which is why question 16 has to be settled
+ first. Three windows:</p>
+ <ul>
+   <li><strong>Before the bracket locks:</strong> the entry is removed and the slot is refilled from the
+   waitlist, or the draw is regenerated at the smaller size. No forfeits are recorded — nothing has been
+   promised yet.</li>
+   <li><strong>After lock, before the team’s first match:</strong> the entry is marked withdrawn and its
+   opponent receives a bye or a walkover. Partner substitution is allowed <em>only</em> with organizer
+   approval and <em>only</em> if the replacement keeps the team inside the division’s eligibility rules
+   — otherwise you have handed a team a mid-event upgrade.</li>
+   <li><strong>Mid-event no-show:</strong> forfeit, recorded as a loss with a configured score (11–0 is
+   the usual convention) so standings and point differential stay computable. A team that forfeits twice
+   should be flagged for the organizer to remove entirely, because repeated forfeits corrupt a round-robin
+   pool’s tiebreakers.</li>
+ </ul>
+ <div class="note">One decision for you: whether forfeit results count toward ratings. My recommendation is
+ no — a forfeit is not evidence of playing ability, and letting it move a rating punishes the absent
+ player twice.</div>`},
+
+{id:'q16',sec:'ops',no:16,status:'rec',
+ title:'When is a tournament bracket locked?',
+ text:'Possible points include publication, check-in closing, or the first match starting.',
+ ans:`<p><strong>At check-in close</strong>, with the organizer able to unlock until the first match of that
+ division starts.</p>
+ <p>The reasoning: publication is too early — you publish precisely so that people can tell you what is
+ wrong with it, and late withdrawals arrive after publication in every event that has ever run. First match
+ start is too late — a bracket that can change while matches are being played makes results meaningless.</p>
+ <p>Check-in close is the natural line because it is the moment you first know who is actually in the
+ building, which is the same principle the live console already runs on: <em>presence over promises</em>.</p>
+ <p>Lock should be <strong>per division, not per tournament</strong> — the 3.5 draw can be locked and
+ playing while the 4.5 draw is still checking in.</p>`},
+
+{id:'q17',sec:'mlp',no:17,status:'rec',
+ title:'Is MLP a tournament-wide format or a division-level format?',
+ text:'Malinka recommends division-level so conventional and MLP divisions can exist in the same tournament.',
+ ans:`<p><strong>Agreed — division-level, and his reasoning is right.</strong> It also falls straight out
+ of question 7: once format lives on the division, MLP is simply another format option and needs no special
+ case in the tournament shell.</p>
+ <p>The one structural difference to plan for: <strong>in MLP the competing entity is a team of players, not
+ a pair</strong>, and a team plays a <em>tie</em> made of several matches rather than a single match. So the
+ data model needs a team entity and a tie entity that groups the matches within it. That is real work, and it
+ is the reason MLP should be scoped as its own phase rather than as a checkbox on an existing division.</p>
+ <div class="note">My recommendation on sequencing: get conventional divisions running for the December
+ tournament and treat MLP as a later phase. It is the largest single piece of new machinery in this document,
+ and it does not block anything else.</div>`},
+
+{id:'q18',sec:'mlp',no:18,status:'rec',
+ title:'Who can create and finalize an MLP team?',
+ text:'Can the captain and organizer both do it? Can captains invite players who have not registered yet?',
+ ans:`<p><strong>Captain creates and manages; organizer can do anything the captain can; organizer alone
+ finalizes.</strong></p>
+ <p>The split matters: the captain owns the roster because they are the one recruiting, but the entry into
+ the draw is the organizer’s act because it consumes a slot and has to clear eligibility. A captain
+ should never be able to lock a team into a division the organizer has not accepted.</p>
+ <p><strong>Yes, captains should be able to invite unregistered players</strong>, and the app already has the
+ mechanism: invitation by phone number over SMS with a registration link. The invited player appears on the
+ roster as <em>pending</em> and does not count toward a complete roster until they register and accept. This
+ is exactly the pattern used for phone invitees today, and it should be reused rather than reinvented.</p>`},
+
+{id:'q19',sec:'mlp',no:19,status:'rec',
+ title:'Can a player appear on multiple teams?',
+ text:'Malinka recommends not allowing multiple teams within the same division, but possibly allowing different teams across different event categories.',
+ ans:`<p><strong>Agreed on the first half without reservation: never two teams in the same division.</strong>
+ It creates an unschedulable player and, worse, a player with a stake in both sides of a result.</p>
+ <p>On the second half — the same player on different teams in different categories — I would allow
+ it but treat it as a scheduling risk rather than a clean yes. It runs into exactly the conflict problem from
+ question 1, amplified: MLP ties are long, so a player on two teams is likely to be needed in two places for
+ an extended block, not just a single match.</p>
+ <p>So: allow it, but the scheduler must hard-refuse overlapping ties for a shared player, and the organizer
+ should see a warning at registration that the player is now on two teams.</p>`},
+
+{id:'q20',sec:'mlp',no:20,status:'rec',
+ title:'Can teams register with incomplete rosters?',
+ text:'If yes, when must the roster be completed and locked?',
+ ans:`<p><strong>Yes — refusing incomplete rosters would stop teams forming at all</strong>, since
+ captains recruit after they have a slot, not before.</p>
+ <p>The structure that works:</p>
+ <ul>
+   <li>A team registers with a captain and at least one confirmed player, and holds a provisional slot.</li>
+   <li>The roster must be complete and valid at the <strong>entry deadline</strong>, which is earlier than
+   check-in close — the organizer needs time to fill the draw if a team fails to complete.</li>
+   <li>An incomplete team at the entry deadline is either given a short grace window or released, and the
+   slot goes to the waitlist. Which of those, and how long, is your policy call.</li>
+   <li>The roster then <strong>locks at check-in close</strong>, consistent with question 16, after which
+   changes are substitutions requiring organizer approval.</li>
+ </ul>`},
+
+{id:'q21',sec:'mlp',no:21,status:'unk',
+ title:'Do three-player and four-player teams use different game sequences?',
+ text:'Should the organizer select every game’s lineup manually, or should the app generate a default rotation that can be edited?',
+ ans:`<p><strong>I don’t have a proper answer to this one, and I am not going to construct a plausible
+ sounding rotation for you.</strong></p>
+ <p>What I can say honestly:</p>
+ <ul>
+   <li>The <strong>four-player MLP structure</strong> as commonly played is a team of two men and two women
+   contesting four matches — women’s doubles, men’s doubles, then two mixed doubles — with a
+   singles tiebreaker (the "DreamBreaker") if the tie is level at 2–2. I am reasonably confident of that
+   shape, but <strong>not confident of the current scoring details</strong>, and MLP has changed its own
+   rules between seasons. It must be verified against the published rules before anyone codes it rather than
+   taken from me.</li>
+   <li>The <strong>three-player variant I genuinely do not know</strong>. I am not aware of a canonical
+   three-player MLP sequence, and anything I proposed would be invention dressed as a standard.</li>
+ </ul>
+ <p>On the part of the question that is a product decision rather than a rules question, I do have a view:
+ <strong>the app should generate a default lineup and let the captain edit it before the tie starts</strong>
+ — consistent with engine-proposes-organizer-disposes everywhere else. Manual-only lineup entry for
+ every tie of every team would be brutal at any scale.</p>
+ <div class="note">To settle this properly we need the actual format you intend to run, which may not be
+ MLP’s at all — you may want a Drop Shot team format tuned to your court count and evening length.
+ That is a design conversation, not a lookup.</div>`},
+
+{id:'q22',sec:'league',no:22,status:'rec',
+ title:'Do leagues need divisions?',
+ text:'If yes, are they independent competitive divisions with separate standings, or simply roster groups? Should they use the same rules and terminology as tournament divisions?',
+ ans:`<p><strong>Yes, and they are two different things that should not share one name.</strong> This is the
+ distinction worth drawing carefully, because conflating them is how league software usually goes wrong:</p>
+ <ul>
+   <li>A <strong>competitive division</strong> is a separate competition: its own roster, its own standings,
+   its own table. Two divisions in one league never play each other.</li>
+   <li>A <strong>group</strong> is an organizational split inside one competition — a Tuesday group and a
+   Thursday group of the same league, whose results roll into a single table.</li>
+ </ul>
+ <p>Your Bay Club league today is one competition with no split at all, so nothing changes immediately. But
+ the moment you run a second night and want one table across both, you need the group concept, not a second
+ division.</p>
+ <p>On terminology: <strong>use the same word "division" for the competitive split</strong>, since it means
+ the same thing it means in a tournament. Do not reuse it for groups.</p>`},
+
+{id:'q23',sec:'league',no:23,status:'dec',
+ title:'Is a league roster fixed?',
+ text:'Can players join or leave during the league? How should players who join late enter the standings?',
+ ans:`<p><strong>The roster must be open — your league already works that way</strong>, with drop-ins and
+ courtside guests joining a night that is already running. A fixed-roster model would contradict the product
+ you have built.</p>
+ <p>That forces the real question, which is the second half: <strong>how do you rank people who have played
+ different numbers of nights?</strong> A cumulative points table is unfair to late joiners and rewards mere
+ attendance. The two defensible answers:</p>
+ <ul>
+   <li><strong>Rate-based:</strong> rank by points (or win percentage) <em>per session played</em>, so a
+   player who attended four nights is comparable with one who attended nine.</li>
+   <li><strong>Best-N:</strong> rank by a player’s best N nights, which rewards consistency and lets
+   people miss nights without penalty.</li>
+ </ul>
+ <p>Either way you need a <strong>qualification threshold</strong> — a minimum number of nights before a
+ player appears in the final standings at all — otherwise someone who played one lucky night tops the
+ table.</p>
+ <div class="note">Your decisions, and I don’t think I should guess them: rate-based or best-N, and what
+ the minimum-nights threshold is. Both depend on how long a season runs and how regularly your regulars
+ actually turn up — you have that data and I don’t.</div>`},
+
+{id:'q24',sec:'league',no:24,status:'rec',
+ title:'Should league sessions be generated automatically?',
+ text:'Confirm recurrence options such as selected weekdays, frequency, number of sessions, exceptions, cancellations, and rescheduling.',
+ ans:`<p><strong>Yes, and a basic version already exists</strong> — the creation flow generates a
+ recurring series and each occurrence becomes an independent event thereafter. That independence is the right
+ principle and should survive into the real app: editing one night must never silently edit the season.</p>
+ <p>The recurrence options to support:</p>
+ <ul>
+   <li><strong>Selected weekdays</strong> — multiple per week (your Tuesday/Wednesday/Thursday pattern),
+   not a single day.</li>
+   <li><strong>Frequency:</strong> weekly and every-other-week covers realistic use.</li>
+   <li><strong>End condition:</strong> either a number of sessions or an end date. Both are natural depending
+   on whether you are thinking "twelve-week season" or "through December".</li>
+   <li><strong>Exceptions at generation</strong> — skip specific dates (holidays, club closures) while
+   creating the series, rather than generating then deleting.</li>
+   <li><strong>Cancellation and rescheduling of a single occurrence</strong>, which the app already handles
+   through the cancel-event and material-change rules: moving a night clears confirmations and notifies
+   everyone who had confirmed.</li>
+ </ul>
+ <p>One addition worth making: <strong>a change to the series template should never retroactively alter
+ occurrences that already exist</strong>. Offer explicitly to apply a change to future occurrences only.</p>`},
+
+{id:'q25',sec:'league',no:25,status:'dec',
+ title:'Which standings should be maintained?',
+ text:'Session standings, overall league standings, season standings — and which results roll up from sessions to leagues and from leagues to seasons?',
+ ans:`<p>The architecture I can recommend with confidence; the rollup rule itself is a product decision.</p>
+ <p><strong>Architecture: one stored layer, two derived.</strong></p>
+ <ul>
+   <li><strong>Session standings are the only stored artefact</strong>, frozen when the session ends. They
+   already work this way today.</li>
+   <li><strong>League standings are computed from session standings on demand</strong>, never stored. This
+   matters because of the correction feature: fixing a round-2 result three weeks later must ripple into the
+   league table automatically, and it only can if the table is derived.</li>
+   <li><strong>Season standings are computed from league results</strong> by the same principle.</li>
+ </ul>
+ <p><strong>What rolls up is your call</strong>, and the options give genuinely different leagues:</p>
+ <ul>
+   <li><em>Raw results roll up</em> — every game counts equally all season. Rewards volume.</li>
+   <li><em>Session placement rolls up</em> — winning a night is worth a fixed amount regardless of
+   margin. Makes each night matter as an event.</li>
+   <li><em>Both</em> — placement points plus a differential tiebreak.</li>
+ </ul>
+ <div class="note">I lean toward session placement rolling up, because it makes every Thursday feel like it
+ has a result rather than being a data-collection exercise. But this shapes how your league <em>feels</em>
+ more than how it computes, so it should be your decision rather than mine.</div>`},
+
+{id:'q26',sec:'truth',no:26,status:'rec',
+ title:'When the specification, the reference app, and later decisions conflict, which is authoritative?',
+ text:'Malinka recommends: documented later product decisions first, then the developer specification, then the reference app as UX guidance.',
+ ans:`<p><strong>Agreed, and this precedence is already written into the documents he has.</strong> The
+ Manual v2.0 states that where the manual and the reference build conflict the manual wins, and where the
+ manual is silent the build wins. Addendum A1 sits above the manual on the same terms.</p>
+ <p>So the full chain, most authoritative first:</p>
+ <ol>
+   <li><strong>Documented later product decisions</strong> — including this document once you have
+   edited it.</li>
+   <li><strong>Addendum A1</strong> (the ladder and the August 27 feature round).</li>
+   <li><strong>Product Specification &amp; Application Manual v2.0.</strong></li>
+   <li><strong>The reference build</strong> — authoritative for UX, copy and interaction detail, and for
+   anything the documents do not cover.</li>
+ </ol>
+ <p>The condition that makes this work is the word <em>documented</em>. A decision made in a call and not
+ written down is not a decision, and cannot outrank the specification — otherwise the chain has a level
+ nobody can read. This artefact is the mechanism: your answers here become level one, dated, in your words.</p>
+ <div class="note">One thing to fix regardless of the answer: the manual’s verbatim message catalogue
+ lists 22 templates and the build now has 24 — <code>welcome</code> and <code>session_cancelled</code>
+ are missing from it, and the channel policy never mentions email even though <code>welcome</code> sends on
+ it. Worth correcting so the specification does not lose authority over a gap.</div>`},
+];
+
+/* ============================================================
+   Render
+   ============================================================ */
+const STATUS_LABEL={rec:'Recommendation',dec:'Needs your call',unk:'No answer — let’s solve it',done:'Confirmed'};
+const state={}; // qid -> {html, saved, timer, el}
+
+function render(){
+  const app=document.getElementById('app');
+  SECTIONS.forEach(s=>{
+    const qs=Q.filter(q=>q.sec===s.id); if(!qs.length) return;
+    const sec=document.createElement('div');
+    sec.className='sec';
+    sec.innerHTML=`<div class="lbl">${s.label}</div><h2>${s.title}</h2><div class="rule"></div>`;
+    app.appendChild(sec);
+    qs.forEach(q=>app.appendChild(card(q)));
+  });
+  document.getElementById('c-rec').textContent=Q.filter(q=>q.status==='rec').length+' recommended';
+  document.getElementById('c-dec').textContent=Q.filter(q=>q.status==='dec').length+' need your call';
+  document.getElementById('c-unk').textContent=Q.filter(q=>q.status==='unk').length+' no answer';
+}
+
+function card(q){
+  const d=document.createElement('div');
+  d.className='q'+(q.status==='unk'||q.status==='dec'?' flag':'');
+  d.innerHTML=`
+    <div class="qhead">
+      <div class="qno">${String(q.no).padStart(2,'0')}</div>
+      <div class="qbody">
+        <span class="status ${q.status}">${STATUS_LABEL[q.status]}</span>
+        <h3 class="qtitle">${q.title}</h3>
+        <p class="qtext">${q.text}</p>
+      </div>
+    </div>
+    <div class="ans">
+      <div class="who">Proposed answer</div>
+      ${q.ans}
+    </div>
+    <div class="edit">
+      ${boxHtml(q.id,'tarek')}
+      ${boxHtml(q.id,'malinka')}
+    </div>`;
+  setTimeout(()=>wireEditor(q.id),0);
+  return d;
+}
+
+const AUTHORS={
+  tarek:  {name:'Tarek',   initials:'TE', role:'Product owner — decisions',
+           ph:'Your answer. This overrides the proposed answer above. Tab indents a bullet, Shift+Tab outdents.',
+           empty:'Tarek has not answered this one yet.'},
+  malinka:{name:'Malinka', initials:'MS', role:'Developer — comments and questions',
+           ph:'Your comments on the proposed answer: what is unclear, what it costs to build, what you would do differently.',
+           empty:'No comment from Malinka yet.'},
+};
+let WHO='tarek';
+
+function boxHtml(qid,author){
+  const a=AUTHORS[author];
+  return `<div class="box ${author}" id="bx-${qid}-${author}">
+      <div class="edithead">
+        <span class="who-stamp">
+          <span class="who-av">${a.initials}</span>
+          <span>
+            <span class="who-nm">${a.name}</span>
+            <span class="who-role" style="display:block;margin-top:1px">${a.role}</span>
+          </span>
+        </span>
+        <span class="savestate" id="ss-${qid}-${author}"></span>
+      </div>
+      <div class="toolbar" id="tb-${qid}-${author}"></div>
+      <div class="rte" id="ed-${qid}-${author}" contenteditable="true" spellcheck="true"
+           data-ph="${a.ph}" data-empty="${a.empty}"></div>
+      <div class="editfoot">
+        <button class="btn" data-save="${qid}-${author}">Save</button>
+        <button class="btn ghost" data-clear="${qid}-${author}">Clear</button>
+        <span class="hint">autosaves · Tab / Shift+Tab to indent</span>
+      </div>
+    </div>`;
+}
+
+/* Identity governs which box is writable — you can only fill your own.
+   The other person's box stays visible, read-only, and refreshes as they save. */
+function setWho(w){
+  WHO=w;
+  document.getElementById('id-tarek').className='idpill tarek'+(w==='tarek'?' on':'');
+  document.getElementById('id-malinka').className='idpill malinka'+(w==='malinka'?' on':'');
+  document.getElementById('id-note').textContent =
+    w==='tarek' ? 'You can edit the gold boxes. Malinka’s comments are read-only here.'
+                : 'You can edit the blue boxes. Tarek’s answers are read-only here.';
+  Q.forEach(q=>['tarek','malinka'].forEach(a=>{
+    const box=document.getElementById('bx-'+q.id+'-'+a);
+    const ed=document.getElementById('ed-'+q.id+'-'+a);
+    if(!box||!ed) return;
+    const mine=(a===w);
+    ed.setAttribute('contenteditable', mine?'true':'false');
+    box.classList.toggle('ro',!mine);
+    if(mine) wireEditor(q.id+'-'+a);
+    stamp(q.id+'-'+a);
+  }));
+  bar('Editing as '+AUTHORS[w].name+'.');
+}
+
+/* ---------- rich text ---------- */
+const TOOLS=[
+  {c:'undo',t:'↶',tip:'Undo'},{c:'redo',t:'↷',tip:'Redo'},{sep:1},
+  {c:'bold',t:'B',tip:'Bold',style:'font-weight:800'},
+  {c:'italic',t:'I',tip:'Italic',style:'font-style:italic;font-family:Georgia,serif'},
+  {c:'underline',t:'U',tip:'Underline',style:'text-decoration:underline'},
+  {c:'strikeThrough',t:'S',tip:'Strikethrough',style:'text-decoration:line-through'},{sep:1},
+  {h:'h2',t:'H2',tip:'Heading'},{h:'h3',t:'H3',tip:'Subheading'},{h:'p',t:'¶',tip:'Normal text'},{sep:1},
+  {c:'insertUnorderedList',t:'•',tip:'Bulleted list'},
+  {c:'insertOrderedList',t:'1.',tip:'Numbered list'},
+  {c:'outdent',t:'⇤',tip:'Outdent (Shift+Tab)'},
+  {c:'indent',t:'⇥',tip:'Indent (Tab)'},{sep:1},
+  {c:'formatBlock:blockquote',t:'“',tip:'Quote'},
+  {link:1,t:'🔗',tip:'Insert link'},{sep:1},
+  {color:1,tip:'Text colour'},{hilite:1,t:'■',tip:'Highlight'},{sep:1},
+  {c:'removeFormat',t:'✗',tip:'Clear formatting'},
+];
+
+function wireEditor(qid){
+  const ed=document.getElementById('ed-'+qid), tb=document.getElementById('tb-'+qid);
+  if(!ed||!tb||tb.dataset.wired) return;
+  tb.dataset.wired='1';
+  TOOLS.forEach(t=>{
+    if(t.sep){ const s=document.createElement('span'); s.className='tb sep'; tb.appendChild(s); return; }
+    if(t.color){
+      const w=document.createElement('button'); w.className='tb'; w.title=t.tip;
+      const i=document.createElement('input'); i.type='color'; i.value='#E3B05A';
+      i.onchange=e=>{ ed.focus(); document.execCommand('foreColor',false,e.target.value); touch(qid); };
+      w.appendChild(i); w.onclick=e=>{ if(e.target!==i) i.click(); };
+      tb.appendChild(w); return;
+    }
+    const b=document.createElement('button');
+    b.className='tb'; b.title=t.tip; b.textContent=t.t; if(t.style) b.setAttribute('style',t.style);
+    b.onmousedown=e=>e.preventDefault();
+    b.onclick=()=>{
+      ed.focus();
+      if(t.hilite){ document.execCommand('hiliteColor',false,'rgba(215,223,75,.28)'); }
+      else if(t.link){ const u=prompt('Link URL'); if(u) document.execCommand('createLink',false,u); }
+      else if(t.h){ document.execCommand('formatBlock',false,t.h==='p'?'p':t.h); }
+      else if(t.c&&t.c.startsWith('formatBlock:')){ document.execCommand('formatBlock',false,t.c.split(':')[1]); }
+      else { document.execCommand(t.c,false,null); }
+      touch(qid);
+    };
+    tb.appendChild(b);
+  });
+
+  /* Tab indents, Shift+Tab outdents — inside a list this nests the bullet */
+  ed.addEventListener('keydown',e=>{
+    if(e.key==='Tab'){
+      e.preventDefault();
+      document.execCommand(e.shiftKey?'outdent':'indent',false,null);
+      touch(qid);
+    }
+  });
+  ed.addEventListener('input',()=>touch(qid));
+  ed.addEventListener('paste',e=>{
+    /* keep pasted text clean — plain text, no foreign styling */
+    e.preventDefault();
+    const txt=(e.clipboardData||window.clipboardData).getData('text/plain');
+    document.execCommand('insertText',false,txt);
+  });
+
+  state[qid]=state[qid]||{html:'',saved:true,timer:null};
+}
+
+const splitKey=k=>{ const i=k.lastIndexOf('-'); return {qid:k.slice(0,i), author:k.slice(i+1)}; };
+function stamp(key){
+  const st=state[key];
+  if(!st){ mark(key,'',''); return; }
+  if(st.saved) mark(key,'saved',(st.at?('saved '+st.at):'saved'));
+}
+
+function touch(qid){
+  const ed=document.getElementById('ed-'+qid); if(!ed) return;
+  const st=state[qid]=state[qid]||{};
+  st.html=ed.innerHTML; st.saved=false;
+  mark(qid,'dirty','unsaved');
+  clearTimeout(st.timer);
+  st.timer=setTimeout(()=>save(qid,true),1200);   // autosave
+}
+function mark(qid,cls,txt){
+  const el=document.getElementById('ss-'+qid); if(!el) return;
+  el.className='savestate '+(cls||''); el.textContent=txt;
+}
+function hhmm(){ const d=new Date(); return d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }
+
+async function save(key,auto){
+  const ed=document.getElementById('ed-'+key); if(!ed) return;
+  const {qid,author}=splitKey(key);
+  if(author!==WHO) return;                       // you can only write your own box
+  const html=ed.innerHTML;
+  mark(key,'','saving…');
+  try{
+    await sb('dev_answers',{method:'POST',prefer:'resolution=merge-duplicates,return=minimal',
+      body:{qid,author,body_html:html,updated_at:new Date().toISOString()}});
+    state[key]={...(state[key]||{}),html,saved:true,at:hhmm()};
+    mark(key,'saved',(auto?'autosaved ':'saved ')+hhmm());
+    bar('Saved '+qid+' ('+AUTHORS[author].name+') at '+hhmm());
+  }catch(err){
+    mark(key,'err','not saved — retry');
+    bar('Save failed: '+err.message);
+  }
+}
+async function saveAll(){
+  const dirty=Object.keys(state).filter(k=>state[k]&&!state[k].saved&&splitKey(k).author===WHO);
+  if(!dirty.length){ bar('Nothing to save.'); return; }
+  bar('Saving '+dirty.length+'…');
+  for(const k of dirty) await save(k,false);
+  bar('All saved at '+hhmm());
+}
+function bar(t){ document.getElementById('barstate').textContent=t; }
+
+/* Pull every author's rows. Never clobber a box the user is typing in:
+   the box you own is only overwritten when it is clean and unfocused. */
+async function load(quiet){
+  try{
+    const rows=await sb('dev_answers?select=qid,author,body_html,updated_at');
+    let fresh=0;
+    (rows||[]).forEach(r=>{
+      const key=r.qid+'-'+r.author;
+      const ed=document.getElementById('ed-'+key); if(!ed) return;
+      const st=state[key]||{};
+      const mine=(r.author===WHO);
+      const busy=mine&&(st.saved===false||document.activeElement===ed);
+      if(busy) return;                                   // their turn to type wins
+      if((st.html||'')!==(r.body_html||'')){
+        ed.innerHTML=r.body_html||'';
+        if(!mine&&!quiet&&st.html!==undefined) fresh++;
+      }
+      state[key]={html:r.body_html||'',saved:true,at:st.at};
+      if(r.body_html) mark(key,'saved', mine?'saved':'updated '+when(r.updated_at));
+      else mark(key,'','');
+    });
+    const c=document.getElementById('c-conn');
+    c.textContent='connected · '+((rows||[]).filter(r=>r.body_html).length)+' filled';
+    c.className='chip live';
+    if(fresh) bar(fresh+' new '+(fresh===1?'entry':'entries')+' from '+AUTHORS[WHO==='tarek'?'malinka':'tarek'].name+' just came in.');
+    else if(!quiet) bar('Loaded. Your edits autosave, and you will see the other side within 10 seconds.');
+  }catch(err){
+    const c=document.getElementById('c-conn'); c.textContent='offline'; c.className='chip dim';
+    if(!quiet) bar('Could not reach the database: '+err.message+' — your typing is not being saved.');
+  }
+}
+function when(ts){
+  if(!ts) return '';
+  const d=new Date(ts), now=new Date();
+  const sameDay=d.toDateString()===now.toDateString();
+  return sameDay ? d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})
+                 : d.toLocaleDateString([],{month:'short',day:'numeric'});
+}
+
+/* export a markdown file of the whole thing */
+function exportMd(){
+  const strip=h=>{ const d=document.createElement('div'); d.innerHTML=h;
+    d.querySelectorAll('li').forEach(li=>li.textContent='- '+li.textContent);
+    return (d.textContent||'').replace(/\n{3,}/g,'\n\n').trim(); };
+  let md='# Drop Shot Play — Answers to Developer Questions\n\n';
+  md+='Source: Malinka’s tournament and league product questions, 24 August 2026.\n';
+  md+='Generated '+new Date().toLocaleString()+'.\n\n';
+  SECTIONS.forEach(s=>{
+    const qs=Q.filter(q=>q.sec===s.id); if(!qs.length) return;
+    md+='\n## '+s.title+'\n';
+    qs.forEach(q=>{
+      md+='\n### '+q.no+'. '+q.title+'\n\n';
+      md+='*'+q.text+'*\n\n';
+      const tk=((state[q.id+'-tarek']||{}).html)||'';
+      const mk=((state[q.id+'-malinka']||{}).html)||'';
+      if(tk&&strip(tk)) md+='**Tarek — answer:**\n\n'+strip(tk)+'\n\n';
+      else md+='**Proposed answer (not yet confirmed by Tarek):**\n\n'+strip(q.ans)+'\n\n';
+      if(mk&&strip(mk)) md+='**Malinka — comment:**\n\n'+strip(mk)+'\n\n';
+      if(tk&&strip(tk)) md+='<details><summary>Original proposed answer</summary>\n\n'+strip(q.ans)+'\n\n</details>\n';
+    });
+  });
+  const b=new Blob([md],{type:'text/markdown'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download='DSP_Developer_Question_Answers.md'; a.click();
+  bar('Exported.');
+}
+
+document.addEventListener('click',e=>{
+  const s=e.target.getAttribute&&e.target.getAttribute('data-save');
+  const c=e.target.getAttribute&&e.target.getAttribute('data-clear');
+  if(s) save(s,false);
+  if(c){ const ed=document.getElementById('ed-'+c); if(ed&&confirm('Clear your answer to this question?')){ ed.innerHTML=''; touch(c); } }
+});
+
+render();
+(function boot(){
+  const q=new URLSearchParams(location.search).get('who');
+  setWho(q==='malinka'?'malinka':'tarek');
+  load();
+  setInterval(()=>load(true),10000);          // each side sees the other within 10s
+})();
+</script>
+</body>
+</html>
